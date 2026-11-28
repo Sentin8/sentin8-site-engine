@@ -21,6 +21,7 @@ export const VERTICAL_ACCENTS = {
   hotel8: '#C08A3E',
   exchange8: '#2E9B8F',
   trade8: '#B85450',
+  serv8: '#4A7C9B',
   bill8: '#7B4FBF',
   email8: '#3E8FB0',
   wallet8: '#F8B64C',

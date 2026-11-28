@@ -27,6 +27,13 @@ const ALL_SITES = [
   { key: 'hotel8', name: 'Hotel8', familyHidden: true },
   { key: 'exchange8', name: 'Exchange8' },
   { key: 'trade8', name: 'Trade8' },
+  // Serv8 lists after Trade8 and before Bill8 (owner request). It is the
+  // service-management vertical (SERV8-1: agent/executor governance, catalogue,
+  // ticketing), so it sits with the operational verticals rather than among the
+  // commerce ones. Its site does NOT follow the `{key}.dev` convention (it is
+  // serv.sentin8.dev), so the roster carries an explicit `host` - without it
+  // every family link to Serv8 would 404.
+  { key: 'serv8', name: 'Serv8', host: 'serv.sentin8.dev' },
   { key: 'bill8', name: 'Bill8' },
   { key: 'email8', name: 'Email8' },
 ];
@@ -100,6 +107,12 @@ export function makeSiteConfig(site, { devPort = 3000 } = {}) {
     (s) => s.key === site.vertical || !s.familyHidden,
   );
 
+  // Family link target: `host` wins when a site does not live at `{key}.dev`
+  // (Serv8 is serv.sentin8.dev, not serv8.dev). One helper so the navbar
+  // domain dropdown and the footer "All sites" column can never disagree
+  // about where a sibling lives.
+  const familyHref = (s) => `https://${s.host || `${s.key}.dev`}/`;
+
   const navbarItems = [];
   if (site.units?.length) {
     navbarItems.push({
@@ -129,7 +142,7 @@ export function makeSiteConfig(site, { devPort = 3000 } = {}) {
     { to: '/docs/security', label: 'Security', position: 'left' },
     { to: '/docs/developers', label: 'Developers', position: 'left' },
     { to: '/docs/samples', label: 'Samples', position: 'left' },
-    { type: 'dropdown', label: `${domain}`, position: 'right', items: familySites.map((s) => ({ label: s.name, href: `https://${s.key}.dev/` })) },
+    { type: 'dropdown', label: `${domain}`, position: 'right', items: familySites.map((s) => ({ label: s.name, href: familyHref(s) })) },
     { href: `https://github.com/${site.org}`, label: 'GitHub', position: 'right' },
   );
 
@@ -209,7 +222,7 @@ export function makeSiteConfig(site, { devPort = 3000 } = {}) {
           },
           {
             title: 'All sites',
-            items: familySites.map((s) => ({ label: s.name, href: `https://${s.key}.dev/` })),
+            items: familySites.map((s) => ({ label: s.name, href: familyHref(s) })),
           },
         ],
         copyright: `<span style="font-size: 0.85rem; display: block; margin-bottom: 0.5rem;" class="s8-footer-note">Formerly PRIME - trusted by exchanges and banks worldwide - now Sentin8, migrated from SVN to GitHub.</span>
