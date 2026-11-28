@@ -86,3 +86,53 @@ test('the optional sources are resolved like every other source', () => {
     'sources are resolved through resolveFile and null means skip',
   );
 });
+
+// ---------------------------------------------------------------------------
+// Dossier-link repointing
+//
+// A unit README that ends with "see DESIGN.md / BUSINESS.md / SECURITY.md"
+// points at sibling markdown files in its own repository. Inside the harvested
+// site those targets do not exist - the sibling pages are `design`, `business`
+// and `security` in the same docs directory - so the build fails on broken
+// links. This was a real, pre-existing failure on sentin8-push.
+
+import { repointDossierTargets } from '../scripts/harvest.mjs';
+
+test('a repo-relative dossier link resolves to the harvested page', () => {
+  const out = repointDossierTargets([
+    '- [Architecture (DDD)](DESIGN.md) - wire-level detail',
+    '- [Business rules (BRD)](BUSINESS.md) - capabilities',
+    '- [Security](SECURITY.md) - the security model',
+  ]);
+  assert.deepEqual(out, [
+    '- [Architecture (DDD)](design) - wire-level detail',
+    '- [Business rules (BRD)](business) - capabilities',
+    '- [Security](security) - the security model',
+  ]);
+});
+
+test('parent-relative and ./ prefixed dossier links are repointed too', () => {
+  const out = repointDossierTargets(['[d](../DESIGN.md)', '[s](./SECURITY.md)']);
+  assert.deepEqual(out, ['[d](design)', '[s](security)']);
+});
+
+test('README and PRODUCT map to their landing pages', () => {
+  const out = repointDossierTargets(['[o](README.md)', '[p](PRODUCT.md)']);
+  assert.deepEqual(out, ['[o](overview)', '[p](index)']);
+});
+
+test('a link to an unharvested repo document is left alone', () => {
+  // Silently rewriting it would point at the wrong page; leaving it makes the
+  // build fail loudly, which is the correct outcome.
+  const out = repointDossierTargets(['[x](OPERATIONS.md)']);
+  assert.deepEqual(out, ['[x](OPERATIONS.md)']);
+});
+
+test('prose and already-correct links are untouched', () => {
+  const input = [
+    'See DESIGN.md for detail.',
+    '[d](design)',
+    '[a](https://example.com/DESIGN.md)',
+  ];
+  assert.deepEqual(repointDossierTargets(input), input);
+});
