@@ -195,12 +195,20 @@ for (const unit of units) {
   // docs/openapi.json is NOT harvested to a page: the interactive
   // docusaurus-plugin-openapi-docs layer (openapi-api-docs.mjs below) renders
   // every endpoint under /docs/api/{slug}/** with the store-backed explorer.
+  //
+  // `embed` controls the product/app tree; the last flag marks a source as the
+  // unit's LANDING page (rendered as `index.md` rather than its own page).
+  // PRODUCT.md is optional and owns the narrative voice for the product
+  // dossier: use cases, how the unit fits the others, its scope surface. It
+  // lives in the unit's own repository so it cannot drift from the code the
+  // way a hand-written site page does.
   const sources = [
-    ['README.md', 'overview', 'Overview', false],
-    ['DESIGN.md', 'design', 'Architecture (DDD)', true],
-    ['BUSINESS.md', 'business', 'Business rules (BRD)', true],
-    ['SECURITY.md', 'security', 'Security', true],
-    ['CHANGELOG.md', 'changelog', 'Changelog', true],
+    ['README.md', 'overview', 'Overview', false, false],
+    ['PRODUCT.md', 'index', 'Product guide', true, true],
+    ['DESIGN.md', 'design', 'Architecture (DDD)', true, false],
+    ['BUSINESS.md', 'business', 'Business rules (BRD)', true, false],
+    ['SECURITY.md', 'security', 'Security', true, false],
+    ['CHANGELOG.md', 'changelog', 'Changelog', true, false],
   ];
 
   // Typography normalization (site typography rule): the sites render with
@@ -208,13 +216,16 @@ for (const unit of units) {
   // render time so the sites stay consistent without touching the sources.
   const normalizeTypography = (s) => s.replaceAll(' \u2014 ', ' - ').replaceAll('\u2014', '-');
 
-  const writeFileWithFrontmatter = (dir, file, outName, label, content, { org: unitOrg, repo: unitRepo } = {}) => {
+  const writeFileWithFrontmatter = (dir, file, outName, label, content, { org: unitOrg, repo: unitRepo, landing = false } = {}) => {
     // Repair origin for leaked license link targets: prefer the unit's own
     // org/repo, fall back to the harvest-level org/repo pair.
     const rOrg = unitOrg || org;
     const rRepo = unitRepo || repo;
     const fm = [
       '---',
+      // A landing page sits first in the product tree; the dossier pages
+      // follow it alphabetically, which is the reading order.
+      ...(landing ? ['sidebar_position: 1'] : []),
       `title: ${JSON.stringify(`${unit.name || slug} - ${label}`)}`,
       `sidebar_label: ${JSON.stringify(label)}`,
       // Docusaurus 3.10: per-file format lives under the mdx frontmatter
@@ -231,21 +242,33 @@ for (const unit of units) {
 
     // Resolve all sources up front so indexes list only what exists.
     const resolved = [];
-    for (const [file, outName, label, embed] of sources) {
+    for (const [file, outName, label, embed, landing] of sources) {
       const content = await resolveFile(repo, file, org, siteDir);
       if (content === null) {
-        console.warn(`harvest: ${repo}: ${file} not found (skipped)`);
+        // A missing PRODUCT.md is expected for units that have not written
+        // one; it is optional, so this is a note rather than a warning.
+        if (file !== 'PRODUCT.md') {
+          console.warn(`harvest: ${repo}: ${file} not found (skipped)`);
+        }
         continue;
       }
-      resolved.push({ file, outName, label });
-      // Every source lands in the consolidated reference tree...
-      writeFileWithFrontmatter(refDir, file, outName, label, content, { org, repo });
-      // ...and the dossier sources also embed inside the product/app tree.
-      if (embed) writeFileWithFrontmatter(unitDir, file, outName, label, content, { org, repo });
+      resolved.push({ file, outName, label, landing: Boolean(landing) });
+      if (landing) {
+        // The landing source IS the product tree's index page. It does not
+        // also land in the reference tree, whose index is a link list.
+        writeFileWithFrontmatter(unitDir, file, 'index', label, content, { org, repo, landing: true });
+      } else {
+        // Every other source lands in the consolidated reference tree...
+        writeFileWithFrontmatter(refDir, file, outName, label, content, { org, repo });
+        // ...and the dossier sources also embed inside the product/app tree.
+        if (embed) writeFileWithFrontmatter(unitDir, file, outName, label, content, { org, repo });
+      }
       harvested++;
     }
 
-  // Reference landing: lists only what was actually harvested.
+  // Reference landing: lists only what was actually harvested. A landing
+  // source is excluded because this index IS the reference landing - linking
+  // to it from itself would be a self-reference.
   writeFileSync(
     path.join(refDir, 'index.md'),
     [
@@ -259,7 +282,7 @@ for (const unit of units) {
       `Rendered at build time from \`github.com/${org}/${repo}\` - the`,
       'repository stays the source of truth.',
       '',
-      ...resolved.map((r) => `- [${r.label}](${r.outName})`),
+      ...resolved.filter((r) => !r.landing).map((r) => `- [${r.label}](${r.outName})`),
       '',
     ].join('\n'),
   );

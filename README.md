@@ -104,6 +104,14 @@ everything mechanical comes from this package.
   maintainer HTML can't break MDX) and provenance frontmatter. Missing
   remote files are skipped; fetch failures fail the build - docs never
   silently trail.
+
+  `PRODUCT.md` is an **optional** sixth source: when a unit has one it
+  becomes that unit's product landing page (`docs/{products|services}/{slug}/index.md`,
+  `sidebar_position: 1`) instead of being hand-written in the site repo.
+  It owns the narrative voice - use cases, how the unit fits the others,
+  its scope surface - and lives in the unit's own repository so it cannot
+  drift from the code the way a copied page does. A unit without one
+  harvests exactly as before, with no warning.
 - **`new-site.mjs`** - scaffolds a new site repo: `package.json` (with
   the engine pinned by git tag, or `--local` sibling path), config,
   sidebars, CSS, the data-driven landing page, docs category skeleton
