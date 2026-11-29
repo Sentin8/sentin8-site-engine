@@ -21,7 +21,7 @@ export function cx(...names) {
 export function external(url, label, { chip, accent } = {}) {
   return h(
     'a',
-    { href: url, target: '_blank', rel: 'noopener noreferrer', className: 's8-external' },
+    { href: url, className: 's8-external' },
     label,
     chip ? h('span', { className: 's8-chip', style: chipStyle(accent) }, chip) : null,
   );
