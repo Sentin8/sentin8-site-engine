@@ -154,9 +154,19 @@ export function makeSiteConfig(site, { devPort = 3000 } = {}) {
       items: familySites.map((s) => ({
         label: s.name,
         href: familyHref(s),
+        // NavbarNavLink spreads item props onto the anchor AFTER Docusaurus's
+        // own target="_blank" spread, so this overrides it. Per-item props are
+        // the supported seam - no swizzle or patch needed, and the stock
+        // dropdown interaction is untouched.
+        target: '_self',
       })),
     },
-    { href: `https://github.com/${site.org}`, label: 'GitHub', position: 'right' },
+    {
+      href: `https://github.com/${site.org}`,
+      label: 'GitHub',
+      position: 'right',
+      target: '_self',
+    },
   );
 
   return {
@@ -235,7 +245,14 @@ export function makeSiteConfig(site, { devPort = 3000 } = {}) {
           },
           {
             title: 'All sites',
-            items: familySites.map((s) => ({ label: s.name, href: familyHref(s) })),
+            // `target` rides through FooterLinkItem's `...props` spread, which
+            // lands on the anchor after Docusaurus's own target="_blank" - the
+            // same supported seam the navbar items use.
+            items: familySites.map((s) => ({
+              label: s.name,
+              href: familyHref(s),
+              target: '_self',
+            })),
           },
         ],
         copyright: `<span style="font-size: 0.85rem; display: block; margin-bottom: 0.5rem;" class="s8-footer-note">Formerly PRIME - trusted by exchanges and banks worldwide - now Sentin8, migrated from SVN to GitHub.</span>

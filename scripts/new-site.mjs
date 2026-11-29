@@ -281,6 +281,27 @@ writeFileSync(
     ),
 );
 
+/* src/theme/NavbarItem/NavbarNavLink.js - honest external-link labels ---- */
+// The stock component labels every absolute anchor "(opens in new tab)" and
+// renders an icon to match. Our navbars set target: '_self' on family and
+// GitHub items, so that label would be false for them - an aria-label that lies
+// is an accessibility defect. The override is stock behaviour with the icon
+// suppressed when target is '_self'. Emitted here so every site agrees.
+mkdirSync(path.join(siteDir, 'src', 'theme', 'NavbarItem'), { recursive: true });
+writeFileSync(
+  path.join(siteDir, 'src', 'theme', 'NavbarItem', 'NavbarNavLink.js'),
+  readFileSync(path.join(__engineDir, 'src', 'theme-navbar-nav-link.js'), 'utf8'),
+);
+
+/* src/theme/Footer/LinkItem/index.js - honest external labels ------------ */
+mkdirSync(path.join(siteDir, 'src', 'theme', 'Footer', 'LinkItem'), {
+  recursive: true,
+});
+writeFileSync(
+  path.join(siteDir, 'src', 'theme', 'Footer', 'LinkItem', 'index.js'),
+  readFileSync(path.join(__engineDir, 'src', 'theme-footer-link-item.js'), 'utf8'),
+);
+
 /* .gitignore --------------------------------------------------------- */
 writeFileSync(
   path.join(siteDir, '.gitignore'),
