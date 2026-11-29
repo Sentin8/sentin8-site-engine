@@ -107,12 +107,6 @@ export function makeSiteConfig(site, { devPort = 3000 } = {}) {
     (s) => s.key === site.vertical || !s.familyHidden,
   );
 
-  // HTML-escapes a value destined for an `html` navbar/footer item. The roster
-  // is local today, but a family item is rendered as raw markup, so escaping is
-  // the boundary that keeps a future roster edit from injecting tags.
-  const esc = (v) =>
-    String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-
   // Family link target: `host` wins when a site does not live at `{key}.dev`
   // (Serv8 is serv.sentin8.dev, not serv8.dev). One helper so the navbar
   // domain dropdown and the footer "All sites" column can never disagree
@@ -148,35 +142,21 @@ export function makeSiteConfig(site, { devPort = 3000 } = {}) {
     { to: '/docs/security', label: 'Security', position: 'left' },
     { to: '/docs/developers', label: 'Developers', position: 'left' },
     { to: '/docs/samples', label: 'Samples', position: 'left' },
-    // The family menu is an html item, not a dropdown: DropdownNavbarItem
-    // renders its entries through `@docusaurus/Link`, which hardcodes
-    // target="_blank" for absolute hrefs with no config switch. Raw anchors
-    // keep the platform's same-tab convention. Name and href are escaped so a
-    // roster label or host can never inject markup.
+    // Stock dropdown items. They render through @docusaurus/Link, which
+    // hardcodes target="_blank" for absolute hrefs - the `@docusaurus/Link`
+    // webpack alias in configureWebpack routes that specifier to our same-tab
+    // component, so the themed dropdown behaviour is kept AND no link opens a
+    // new tab.
     {
-      type: 'html',
+      type: 'dropdown',
+      label: `${domain}`,
       position: 'right',
-      value: `<details class="dropdown dropdown--hoverable s8-family"><summary class="navbar__link">${esc(
-        domain,
-      )}</summary><ul class="dropdown__menu">${familySites
-        .map(
-          (s) =>
-            `<li><a class="dropdown__link" href="${esc(familyHref(s))}">${esc(
-              s.name,
-            )}</a></li>`,
-        )
-        .join('')}</ul></details>`,
+      items: familySites.map((s) => ({
+        label: s.name,
+        href: familyHref(s),
+      })),
     },
-    // GitHub as a raw anchor for the same reason as the family menu: an
-    // external `href` item renders through @docusaurus/Link, which forces
-    // target="_blank". Same-tab navigation is the platform convention.
-    {
-      type: 'html',
-      position: 'right',
-      value: `<a class="navbar__item navbar__link" href="${esc(
-        `https://github.com/${site.org}`,
-      )}">GitHub</a>`,
-    },
+    { href: `https://github.com/${site.org}`, label: 'GitHub', position: 'right' },
   );
 
   return {
@@ -255,18 +235,7 @@ export function makeSiteConfig(site, { devPort = 3000 } = {}) {
           },
           {
             title: 'All sites',
-            // Rendered as html items, not FooterLinkItems: FooterLinkItem
-            // accepts only {label, href} and the theme renders it through
-            // `@docusaurus/Link`, which hardcodes target="_blank" for every
-            // absolute href (there is no config switch). This platform's
-            // convention is same-tab navigation, so the anchor is emitted
-            // directly - escaping the name keeps a tenant label from injecting
-            // markup.
-            items: familySites.map((s) => ({
-              html: `<a href="${familyHref(s)}" class="footer__link-item">${String(
-                s.name,
-              ).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)}</a>`,
-            })),
+            items: familySites.map((s) => ({ label: s.name, href: familyHref(s) })),
           },
         ],
         copyright: `<span style="font-size: 0.85rem; display: block; margin-bottom: 0.5rem;" class="s8-footer-note">Formerly PRIME - trusted by exchanges and banks worldwide - now Sentin8, migrated from SVN to GitHub.</span>
