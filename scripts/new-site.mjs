@@ -265,6 +265,22 @@ export default function Home() {
 `,
 );
 
+/* src/theme/Link.js - same-tab external links ------------------------ */
+// Docusaurus decides new-tab behaviour internally and unconditionally
+// (`@docusaurus/core` Link.js adds target="_blank" to every external href), so
+// the only way to honour a same-tab convention is to override the theme's Link
+// component. The override is emitted, not hand-copied, so every site carries
+// the same behaviour and a new site gets it without anyone remembering.
+mkdirSync(path.join(siteDir, 'src', 'theme'), { recursive: true });
+writeFileSync(
+  path.join(siteDir, 'src', 'theme', 'Link.js'),
+  readFileSync(path.join(__engineDir, 'src', 'theme-link.js'), 'utf8')
+    .replace(
+      '// `@theme-original/Link` is resolved by Docusaurus when a site adopts this\n// component, so this file must live at `src/theme/Link.js` in the site.\n',
+      '',
+    ),
+);
+
 /* .gitignore --------------------------------------------------------- */
 writeFileSync(
   path.join(siteDir, '.gitignore'),
