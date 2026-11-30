@@ -209,6 +209,18 @@ for (const unit of units) {
         ? path.join(siteDir, 'docs', 'apps', slug)
         : path.join(siteDir, 'docs', 'sdk', slug);
   mkdirSync(unitDir, { recursive: true });
+
+  // The unit folder is its own sidebar category, so it must be named after
+  // the unit. Without this file Docusaurus falls back to the landing page's
+  // `sidebar_label` - which every unit shares ("Product guide") - and the
+  // sidebar renders the same label once per product. Position follows the
+  // site.json inventory order, which is the maintainer's reading order and
+  // the same order the product table uses.
+  writeFileSync(
+    path.join(unitDir, '_category_.json'),
+    JSON.stringify({ label: unit.name || slug, position: units.indexOf(unit) + 1 }, null, 2) + '\n',
+  );
+
   const refDir = path.join(outRoot, slug);
   mkdirSync(refDir, { recursive: true });
   // Category metadata for the reference subtree.
