@@ -30,7 +30,7 @@ one build/deploy story without becoming one repo: each vertical org
 owns its own site repo (per-org topology, WEB §3), and vertical content
 PRs must not touch the platform. A single engine package consumed as a
 pinned git dependency gives every site identical theming and mechanics
-with zero code duplication - the same discipline the Rust SDK ring uses
+with zero code duplication - the same discipline the SDK ring uses
 (`sdk-vX.Y.Z` pins), applied to npm.
 
 ## 3. Architecture & High-Level Design
