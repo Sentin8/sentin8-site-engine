@@ -120,9 +120,10 @@ export function SystemMap({ name, planes, groups = [], services = [], apps = [],
  *
  * The eyebrow is a short uppercase category label ("OPEN-SOURCE CORE
  * BANKING") rendered above the title; the title carries the positioning
- * statement ("Bank8: Autonomous Quantum-Safe Core Banking"), and the tagline
- * slot carries the long business description. The short one-line
- * `site.tagline` stays reserved for the page meta description.
+ * statement ("Bank8: Autonomous, Quantum-Safe, Ultra-Low-Latency Core
+ * Banking"), and the tagline slot carries the long business description.
+ * The short one-line `site.tagline` stays reserved for the page meta
+ * description.
  */
 export function Hero({ eyebrow, title, tagline, actions = [], accent, visual }) {
   const actionEls = actions.length
