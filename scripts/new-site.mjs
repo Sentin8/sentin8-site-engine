@@ -61,7 +61,7 @@ mkdirSync(path.join(siteDir, '.github', 'workflows'), { recursive: true });
 // platform site passes --engine-path ../sentin8-site-engine explicitly.
 const engineDep = args.local
   ? 'file:' + (args.enginePath || '../../sentin8/sentin8-site-engine')
-  : `git+https://github.com/Sentin8/sentin8-site-engine.git#${args.tag || 'site-engine-v0.1.0'}`;
+  : `git+https://github.com/Sentin8/sentin8-site-engine.git#${args.tag || 'site-engine-v1.0.16'}`;
 
 /* package.json --------------------------------------------------- */
 writeFileSync(
