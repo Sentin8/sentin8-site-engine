@@ -374,16 +374,9 @@ Released under the Apache 2.0 License.`,
       { tagName: 'meta', attributes: { property: 'og:image:alt', content: `${site.name || site.vertical} logo` } },
       { tagName: 'meta', attributes: { name: 'twitter:image', content: `https://${domain}/img/og-card.png` } },
       // Quicksand - the default font family for all sites (owner decision
-      // 2026-10-16). Weights 300-700; the theme maps everything to <=700.
-      { tagName: 'link', attributes: { rel: 'preconnect', href: 'https://fonts.googleapis.com' } },
-      { tagName: 'link', attributes: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' } },
-      {
-        tagName: 'link',
-        attributes: {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap',
-        },
-      },
+      // 2026-10-16). Self-hosted since 2026-12-05: the @font-face rules live
+      // in theme.css and the woff2 files in this engine's static/fonts/, so
+      // the page makes no external request for its typeface on any site.
       // Schema.org JSON-LD entity markup (SEO-1): search engines and AI
       // models ground entity facts (name, description, license, language,
       // category) on structured data rather than prose. SoftwareApplication
