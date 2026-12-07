@@ -40,11 +40,20 @@ test('the unit category is labelled with the unit name', () => {
   );
 });
 
-test('the unit category keeps the site.json inventory order', () => {
-  // Falling back to alphabetical would order the sidebar differently from the
-  // product table and the landing grid, which both read site.json order.
+test('the unit category sorts alphabetically by unit name', () => {
+  // The sidebar is a lookup list (owner request 2026-12-07), so it sorts A-Z;
+  // the landing grid and product table keep the curated site.json order. The
+  // rank is computed once over the whole unit set so every tree shares it.
   assert.ok(
-    source.includes('position: units.indexOf(unit) + 1'),
-    'the unit category position must follow the site.json inventory order',
+    source.includes('.sort((a, b) => (a.name || a.slug || \'\').localeCompare(b.name || b.slug || \'\'))'),
+    'the sidebar rank must be sorted by unit name',
+  );
+  assert.ok(
+    source.includes('position: sidebarRank.get(unit)'),
+    'the unit category position must use the alphabetical rank, not units.indexOf',
+  );
+  assert.ok(
+    source.includes('position: 100 + sidebarRank.get(unit) * 10'),
+    'the reference tree must share the same alphabetical rank',
   );
 });

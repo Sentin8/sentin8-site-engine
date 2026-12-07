@@ -189,6 +189,18 @@ const units = [
   ...(site.sdks || []).map((s) => ({ ...s, kind: 'sdk' })),
 ];
 
+// Sidebar category ranks, computed once over the WHOLE unit set so every
+// tree (product/app/sdk/reference) shares one alphabetical order and a rank
+// is unique across trees. Alphabetical by unit name (owner request
+// 2026-12-07: the sidebar is a lookup, the same reasoning as the
+// Services/Products dropdown). The landing grid and sidebar tables keep the
+// curated site.json inventory order - only the sidebar categories sort.
+const sidebarRank = new Map(
+  [...units]
+    .sort((a, b) => (a.name || a.slug || '').localeCompare(b.name || b.slug || ''))
+    .map((u, i) => [u, i + 1]),
+);
+
 let harvested = 0;
 let failures = 0;
 
@@ -213,20 +225,21 @@ for (const unit of units) {
   // The unit folder is its own sidebar category, so it must be named after
   // the unit. Without this file Docusaurus falls back to the landing page's
   // `sidebar_label` - which every unit shares ("Product guide") - and the
-  // sidebar renders the same label once per product. Position follows the
-  // site.json inventory order, which is the maintainer's reading order and
-  // the same order the product table uses.
+  // sidebar renders the same label once per product. Position is the shared
+  // alphabetical rank, so the sidebar reads A-Z even though site.json keeps
+  // its curated landing-grid order.
   writeFileSync(
     path.join(unitDir, '_category_.json'),
-    JSON.stringify({ label: unit.name || slug, position: units.indexOf(unit) + 1 }, null, 2) + '\n',
+    JSON.stringify({ label: unit.name || slug, position: sidebarRank.get(unit) }, null, 2) + '\n',
   );
 
   const refDir = path.join(outRoot, slug);
   mkdirSync(refDir, { recursive: true });
-  // Category metadata for the reference subtree.
+  // Category metadata for the reference subtree - same alphabetical rank so
+  // the reference tree lists units in the same order as the product tree.
   writeFileSync(
     path.join(refDir, '_category_.json'),
-    JSON.stringify({ label: unit.name || slug, position: 100 + (units.indexOf(unit) + 1) * 10 }, null, 2) + '\n',
+    JSON.stringify({ label: unit.name || slug, position: 100 + sidebarRank.get(unit) * 10 }, null, 2) + '\n',
   );
 
   // The per-unit source files: file → output name → label → embed-in-product?
