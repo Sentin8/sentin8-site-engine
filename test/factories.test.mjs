@@ -130,7 +130,7 @@ test('platform site uses Services label and services/ routes', () => {
   assert.ok(!labels.includes('Products'));
 });
 
-test('the Services/Products menu lists services alphabetically (owner request 2026-12-07)', () => {
+test('the Services/Products menu lists services and starters alphabetically (owner request 2026-12-07)', () => {
   // Deliberately unsorted inventory: the menu must sort by label regardless
   // of the order site.json carries (that order still drives the landing page
   // and sidebar grouping).
@@ -144,6 +144,13 @@ test('the Services/Products menu lists services alphabetically (owner request 20
       // non-service units are excluded from this dropdown entirely
       { slug: 'ebank', kind: 'app', name: 'eBank', repo: 'bank8-ebank' },
     ],
+    // Starters carry docs in the same tree and DO belong in the menu - this is
+    // the defect that hid Sentin8:CLI and Sentin8:Captain from the platform's
+    // Services dropdown (owner report 2026-12-07).
+    starters: [
+      { slug: 'cli', kind: 'starter', name: 'Sentin8:CLI', repo: 'sentin8-cli' },
+      { slug: 'captain', kind: 'starter', name: 'Sentin8:Captain', repo: 'sentin8-captain' },
+    ],
   };
   for (const vertical of ['bank8', 'sentin8']) {
     const cfg = makeSiteConfig({ ...unsorted, vertical, domain: `${vertical}.dev` });
@@ -153,10 +160,19 @@ test('the Services/Products menu lists services alphabetically (owner request 20
     const labels = menu.items.map((i) => i.label);
     assert.deepEqual(
       labels,
-      ['Bank8:Accounting', 'Bank8:Ledger', 'Bank8:Payments', 'Bank8:Risk'],
-      `${vertical}: alphabetical order`,
+      [
+        'Bank8:Accounting',
+        'Bank8:Ledger',
+        'Bank8:Payments',
+        'Bank8:Risk',
+        'Sentin8:Captain',
+        'Sentin8:CLI',
+      ],
+      `${vertical}: alphabetical order, starters included`,
     );
     assert.ok(!labels.includes('eBank'), `${vertical}: apps excluded from the services menu`);
+    assert.ok(labels.includes('Sentin8:CLI'), `${vertical}: CLI starter present`);
+    assert.ok(labels.includes('Sentin8:Captain'), `${vertical}: Captain starter present`);
   }
 });
 

@@ -114,7 +114,15 @@ export function makeSiteConfig(site, { devPort = 3000 } = {}) {
   const familyHref = (s) => `https://${s.host || `${s.key}.dev`}/`;
 
   const navbarItems = [];
-  if (site.units?.length) {
+  // The services menu lists every unit with harvested docs in the product tree:
+  // the services AND the starters. Sentin8:CLI and Sentin8:Captain are starters
+  // in the inventory but have their docs pages under the same tree, so a reader
+  // looking them up expects them here. Apps keep their own dropdown below.
+  const serviceMenuUnits = [
+    ...(site.units || []).filter((u) => u.kind === 'service'),
+    ...(site.starters || []),
+  ];
+  if (serviceMenuUnits.length) {
     navbarItems.push({
       type: 'dropdown',
       label: site.vertical === 'sentin8' ? 'Services' : 'Products',
@@ -125,8 +133,7 @@ export function makeSiteConfig(site, { devPort = 3000 } = {}) {
       // site.json (which stays free to group services by tier or plane for the
       // landing page and sidebar) and of the curated family-roster order that
       // governs the sibling-site dropdown (design §4.6).
-      items: site.units
-        .filter((u) => u.kind === 'service')
+      items: serviceMenuUnits
         .map((u) => ({
           label: u.name,
           to: site.vertical === 'sentin8' ? `/docs/services/${u.slug}/` : `/docs/products/${u.slug}/`,
