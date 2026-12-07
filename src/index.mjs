@@ -119,12 +119,19 @@ export function makeSiteConfig(site, { devPort = 3000 } = {}) {
       type: 'dropdown',
       label: site.vertical === 'sentin8' ? 'Services' : 'Products',
       position: 'left',
+      // Alphabetical by unit name (owner request 2026-12-07): the dropdown is
+      // a lookup list, so a reader scans for a name rather than following a
+      // narrative. This is deliberately independent of the inventory order in
+      // site.json (which stays free to group services by tier or plane for the
+      // landing page and sidebar) and of the curated family-roster order that
+      // governs the sibling-site dropdown (design §4.6).
       items: site.units
         .filter((u) => u.kind === 'service')
         .map((u) => ({
           label: u.name,
           to: site.vertical === 'sentin8' ? `/docs/services/${u.slug}/` : `/docs/products/${u.slug}/`,
-        })),
+        }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
     });
   }
   if (site.apps?.length) {

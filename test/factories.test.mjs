@@ -130,6 +130,36 @@ test('platform site uses Services label and services/ routes', () => {
   assert.ok(!labels.includes('Products'));
 });
 
+test('the Services/Products menu lists services alphabetically (owner request 2026-12-07)', () => {
+  // Deliberately unsorted inventory: the menu must sort by label regardless
+  // of the order site.json carries (that order still drives the landing page
+  // and sidebar grouping).
+  const unsorted = {
+    ...site,
+    units: [
+      { slug: 'risk', kind: 'service', name: 'Bank8:Risk', repo: 'bank8-risk' },
+      { slug: 'ledger', kind: 'service', name: 'Bank8:Ledger', repo: 'bank8-ledger' },
+      { slug: 'payments', kind: 'service', name: 'Bank8:Payments', repo: 'bank8-payments' },
+      { slug: 'accounting', kind: 'service', name: 'Bank8:Accounting', repo: 'bank8-accounting' },
+      // non-service units are excluded from this dropdown entirely
+      { slug: 'ebank', kind: 'app', name: 'eBank', repo: 'bank8-ebank' },
+    ],
+  };
+  for (const vertical of ['bank8', 'sentin8']) {
+    const cfg = makeSiteConfig({ ...unsorted, vertical, domain: `${vertical}.dev` });
+    const menu = cfg.themeConfig.navbar.items.find(
+      (i) => i.label === (vertical === 'sentin8' ? 'Services' : 'Products'),
+    );
+    const labels = menu.items.map((i) => i.label);
+    assert.deepEqual(
+      labels,
+      ['Bank8:Accounting', 'Bank8:Ledger', 'Bank8:Payments', 'Bank8:Risk'],
+      `${vertical}: alphabetical order`,
+    );
+    assert.ok(!labels.includes('eBank'), `${vertical}: apps excluded from the services menu`);
+  }
+});
+
 test('footer Site column ends with the site legal links (LEGAL-2)', () => {
   const cfg = makeSiteConfig(site);
   const siteCol = cfg.themeConfig.footer.links.find((c) => c.title === 'Site');
