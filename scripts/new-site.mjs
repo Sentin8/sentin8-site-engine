@@ -10,9 +10,9 @@
 // back to the sibling folder via --local.
 //
 // Usage:
-//   node new-site.mjs --site site.json --out ../bank8/bank8-site --local
-//   node new-site.mjs --site site.json --out ../bank8/bank8-site \
-//        --org Bank8-dev --tag site-engine-v0.1.0
+//   node new-site.mjs --site site.json --out ../example/example-site --local
+//   node new-site.mjs --site site.json --out ../example/example-site \
+//        --org Example-dev --tag site-engine-v0.1.0
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

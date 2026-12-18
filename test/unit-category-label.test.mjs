@@ -10,7 +10,7 @@
 // own, so Docusaurus derived the CATEGORY label from the folder's landing
 // document - the PRODUCT.md landing, whose `sidebar_label` is the generic
 // "Product guide" for every unit. The label is right on the page
-// ("Bank8:Ledger - Product guide" in the title) and wrong as a category name.
+// ("Ledger - Product guide" in the title) and wrong as a category name.
 //
 // The reference tree already got a per-unit `_category_.json`; only the
 // product/app/sdk trees did not. These tests pin the folder metadata so the

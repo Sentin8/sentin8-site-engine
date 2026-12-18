@@ -82,7 +82,7 @@ export function repointDossierTargets(lines) {
 // links, so the badges carry no information the site lacks). Layouts
 // shipped so far: badges directly after the H1, badges after H1 + blank
 // line, badges after a quote-lead paragraph, and badges after a short
-// intro prose paragraph (bill8-risk). The strip treats the
+// intro prose paragraph (example-risk). The strip treats the
 // badge block as a contiguous RUN: a badge-image line plus the
 // continuation line of a hard-wrapped badge link (URL and target split
 // across lines), ending at the first non-badge content line. The window

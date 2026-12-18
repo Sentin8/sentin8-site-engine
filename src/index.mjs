@@ -18,21 +18,22 @@ const ALL_SITES = [
   { key: 'sentin8', name: 'Sentin8' },
   { key: 'bank8', name: 'Bank8' },
   { key: 'openfin8', name: 'OpenFin8' },
-  // Wallet8 lists immediately after OpenFin8 (owner request): both are
-  // credential/identity verticals composed by the banking verticals.
+  // The credential/identity vertical lists immediately after the vertical
+  // it composes with (owner request): both are credential roles built on
+  // the banking verticals.
   { key: 'wallet8', name: 'Wallet8' },
   // Built and deployed like every site; familyHidden only removes it from
   // the SIBLING sites' navbar dropdown + footer (family-visibility rule,
-  // design §4.6) - hotel8.dev self-lists normally (design).
+  // design §4.6) - the site self-lists normally (design).
   { key: 'hotel8', name: 'Hotel8', familyHidden: true },
   { key: 'exchange8', name: 'Exchange8' },
   { key: 'trade8', name: 'Trade8' },
-  // Serv8 lists after Trade8 and before Bill8 (owner request). It is the
-  // service-management vertical (SERV8-1: agent/executor governance, catalogue,
-  // ticketing), so it sits with the operational verticals rather than among the
-  // commerce ones. Its site does NOT follow the `{key}.dev` convention (it is
-  // serv.sentin8.dev), so the roster carries an explicit `host` - without it
-  // every family link to Serv8 would 404.
+  // The service-management vertical (agent/executor governance, catalogue,
+  // ticketing) lists after the trading vertical and before the billing
+  // vertical (owner request), so it sits with the operational verticals
+  // rather than among the commerce ones. Its site does NOT follow the
+  // `{key}.dev` convention, so the roster carries an explicit `host` -
+  // without it every family link to it would 404.
   { key: 'serv8', name: 'Serv8', host: 'serv.sentin8.dev' },
   { key: 'bill8', name: 'Bill8' },
   { key: 'email8', name: 'Email8' },
@@ -95,7 +96,7 @@ export function makeSiteConfig(site, { devPort = 3000 } = {}) {
   const domain = site.domain || `${site.vertical}.dev`;
 
   // Social-share title: the positioning statement, not the bare brand name -
-  // a link preview reading only "Bank8" wastes the one line a scraper shows.
+  // a link preview reading only "Example" wastes the one line a scraper shows.
   // Falls back to the site name for an inventory without hero copy.
   const socialTitle = site.heroTitle || site.name || site.vertical;
   const socialDescription = site.heroDescription || site.tagline || '';
@@ -108,7 +109,7 @@ export function makeSiteConfig(site, { devPort = 3000 } = {}) {
   );
 
   // Family link target: `host` wins when a site does not live at `{key}.dev`
-  // (Serv8 is serv.sentin8.dev, not serv8.dev). One helper so the navbar
+  // (Example is serv.sentin8.dev, not example.dev). One helper so the navbar
   // domain dropdown and the footer "All sites" column can never disagree
   // about where a sibling lives.
   const familyHref = (s) => `https://${s.host || `${s.key}.dev`}/`;
