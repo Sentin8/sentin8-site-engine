@@ -22,7 +22,9 @@ export const VERTICAL_ACCENTS = {
   exchange8: '#2E9B8F',
   trade8: '#B85450',
   serv8: '#4A7C9B',
-  simul8: '#3D7EA6',
+  // Simul8 is an extension, not a vertical: the accent is its own rose hue
+  // so the two extensions beside each other in the family roster read apart.
+  simul8: '#B85C8E',
   bill8: '#7B4FBF',
   email8: '#3E8FB0',
   wallet8: '#F8B64C',
