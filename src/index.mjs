@@ -35,6 +35,10 @@ const ALL_SITES = [
   // `{key}.dev` convention, so the roster carries an explicit `host` -
   // without it every family link to it would 404.
   { key: 'serv8', name: 'Serv8', host: 'serv.sentin8.dev' },
+  // The external-simulators extension lists beside the other extension
+  // (serv8), before the commerce verticals. Its site also carries an
+  // explicit `host` because it lives at simul.sentin8.dev.
+  { key: 'simul8', name: 'Simul8', host: 'simul.sentin8.dev' },
   { key: 'bill8', name: 'Bill8' },
   { key: 'email8', name: 'Email8' },
 ];

@@ -74,6 +74,10 @@ test('makeSiteConfig produces a valid Docusaurus config shape', () => {
   const footerSites = allSitesCol.items.map((i) => i.label);
   assert.ok(footerSites.includes('Sentin8'));
   assert.ok(footerSites.includes('Email8'));
+  // Extensions carry an explicit host (neither lives at {key}.dev).
+  assert.ok(footerSites.includes('Simul8'));
+  const simul8 = allSitesCol.items.find((i) => i.label === 'Simul8');
+  assert.equal(simul8.href, 'https://simul.sentin8.dev/');
 });
 
 test('makeSiteConfig groups vertical accent and custom fields', () => {

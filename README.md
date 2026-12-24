@@ -78,8 +78,8 @@ everything mechanical comes from this package.
 - **`makeSiteConfig(site)`** - emits the entire Docusaurus config:
   Mermaid theme, dark-first color mode, navbar (Products/Services +
   Apps dropdowns, Security, Developers, Samples, the
-  `{vertical}.dev` family dropdown, GitHub), footer with all eight
-  family links, custom fields carrying `site` + `accent` + `domain`
+  `{vertical}.dev` family dropdown, GitHub), footer with every
+  family link, custom fields carrying `site` + `accent` + `domain`
   for landing pages, and the interactive OpenAPI layer:
   `docusaurus-plugin-openapi-docs` (+ theme) fed by the per-unit
   `openapi/config.json` sidecar the harvester writes, plus the
