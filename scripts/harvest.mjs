@@ -139,6 +139,12 @@ export function stripBadgeLines(s, { org, repo } = {}) {
 // Main-module guard (same idiom as openapi-api-docs.mjs): the harvest
 // pipeline runs only when this file is the node entry point, so tests (and
 // any future importer) can import the pure helpers without side effects.
+// Hard fetch failures counted by resolveFile. Declared at MODULE scope and
+// BEFORE the main() call: resolveFile is a module-level helper, so a counter
+// inside main() was invisible to it and the first fetch error threw
+// `ReferenceError: failures is not defined`, hiding the real failure.
+let failures = 0;
+
 const THIS_MODULE = fileURLToPath(import.meta.url);
 const ENTRY_POINT = process.argv[1] ? realpathSync(process.argv[1]) : '';
 if (ENTRY_POINT === THIS_MODULE) await main();
@@ -202,7 +208,6 @@ const sidebarRank = new Map(
 );
 
 let harvested = 0;
-let failures = 0;
 
 const isPlatform = site.vertical === 'sentin8';
 const productDir = isPlatform ? 'services' : 'products';
