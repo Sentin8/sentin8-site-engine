@@ -24,5 +24,5 @@ install: ## npm install
 test: ## node --test suite
 	@npm test
 
-clean: ## Remove scratch/run dirs (.run .run/logs .tmp) — engine is source-only
-	@rm -rf .run .run/logs .tmp
+clean: ## Remove scratch/run dirs (logs tmp .tmp) — engine is source-only
+	@rm -rf logs tmp .tmp
