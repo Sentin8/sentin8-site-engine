@@ -188,7 +188,7 @@ the same ring discipline as the SDK's `sdk-vX.Y.Z` pins.
   wire-level record.
 - Doc versioning for SDK-tagged pages (Docusaurus native) once a
   second SDK tag needs documenting.
-- Component i18n (OQ-3) - deferred until markets demand it.
+- Component i18n - deferred until markets demand it.
 
 ---
 
