@@ -29,4 +29,7 @@ export const VERTICAL_ACCENTS = {
   email8: '#3E8FB0',
   wallet8: '#F8B64C',
   health8: '#5FA85F',
+  // Chain8 is the stablecoin settlement chain; its indigo reads apart from
+  // the banking blue and the wallet gold beside it in the roster.
+  chain8: '#4F5BD5',
 };

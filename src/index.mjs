@@ -41,6 +41,7 @@ const ALL_SITES = [
   { key: 'simul8', name: 'Simul8', host: 'simul.sentin8.dev' },
   { key: 'bill8', name: 'Bill8' },
   { key: 'email8', name: 'Email8' },
+  { key: 'chain8', name: 'Chain8' },
 ];
 
 /** webpack interop fix for the openapi-docs plugin/theme libs. The compiled
