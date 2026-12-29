@@ -43,6 +43,7 @@ graph TD
         CSS["theme.css<br/>(design system)"]
         COMP["components.mjs<br/>(Hero, grids, ApiTable, CrossSiteLink…)"]
         HARV["scripts/harvest.mjs<br/>(build-time docs renderer)"]
+        OG["scripts/make-og-card.py<br/>(social card renderer)"]
         SCAF["scripts/new-site.mjs<br/>(site scaffolder)"]
         WIF["webpack interop loaders<br/>(openapi-docs CJS keep-alive)"]
     end
@@ -55,6 +56,7 @@ graph TD
     SJ --> CFG & SCAF
     SCAF --> PAGES & SJ
     SJ --> PAGES
+    SJ --> OG
     CFG -.-> SB
     REPOS["unit repos<br/>(README/DESIGN/BUSINESS)"] -->|"local sibling or raw.github"| HARV
     HARV --> REF
@@ -112,6 +114,12 @@ everything mechanical comes from this package.
   its scope surface - and lives in the unit's own repository so it cannot
   drift from the code the way a copied page does. A unit without one
   harvests exactly as before, with no warning.
+- **`make-og-card.py`** - renders the 1200x630 light-theme social card
+  (`static/img/og-card.png`, the `og:image`/`twitter:image` target) from
+  the site's `site.json` (`ogCard` motif/descriptor/footer, accent, name,
+  domain) plus the logo PNG. Pillow only, so any clone rebuilds it without
+  the engine's devDependencies. Design: `design/sentin8-websites-design.md`
+  §5 (social card design).
 - **`new-site.mjs`** - scaffolds a new site repo: `package.json` (with
   the engine pinned by git tag, or `--local` sibling path), config,
   sidebars, CSS, the data-driven landing page, docs category skeleton

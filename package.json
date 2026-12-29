@@ -40,8 +40,5 @@
     "@docusaurus/theme-mermaid": "^3.10.0",
     "react": "^18.0.0",
     "react-dom": "^18.0.0"
-  },
-  "devDependencies": {
-    "sharp": "^0.35.5"
   }
 }

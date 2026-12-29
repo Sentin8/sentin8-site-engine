@@ -377,7 +377,7 @@ Released under the Apache 2.0 License.`,
       // (owner finding: "when we share the sites on whatsapp and linkedin,
       // it should show the icon as image"). The card is a 1200x630 PNG at
       // static/img/og-card.png (Social scrapers never render SVG; generate
-      // it with `scripts/og-images.mjs <siteDir>` from the vertical's logo +
+      // it with `scripts/make-og-card.py <siteDir>` from the vertical's logo +
       // site.json - regenerable, single source of truth). URLs must be
       // ABSOLUTE (scrapers do not resolve relative image URLs).
       { tagName: 'meta', attributes: { property: 'og:type', content: 'website' } },

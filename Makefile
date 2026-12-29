@@ -6,7 +6,7 @@
 # Makefile — sentin8-site-engine (npm lib repo, RS §4.5)
 #
 # The docs-site engine shared by every vertical's *-site repo
-# (@sentin8/site-engine: harvest.mjs, new-site.mjs, og-images.mjs,
+# (@sentin8/site-engine: harvest.mjs, new-site.mjs, make-og-card.py,
 # openapi-api-docs.mjs). Source-only pipeline code + its node test
 # suite; no build artifacts beyond the scratch dirs.
 
