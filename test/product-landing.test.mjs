@@ -94,7 +94,9 @@ test('the optional sources are resolved like every other source', () => {
 // points at sibling markdown files in its own repository. Inside the harvested
 // site those targets do not exist - the sibling pages are `design`, `business`
 // and `security` in the same docs directory - so the build fails on broken
-// links. This was a real, pre-existing failure on sentin8-push.
+// links. README and PRODUCT are placed differently (reference-only overview,
+// product landing route), so they take absolute routes from the harvester;
+// every other dossier is a sibling page in both trees.
 
 import { repointDossierTargets } from '../scripts/harvest.mjs';
 
@@ -116,9 +118,23 @@ test('parent-relative and ./ prefixed dossier links are repointed too', () => {
   assert.deepEqual(out, ['[d](design)', '[s](security)']);
 });
 
-test('README and PRODUCT map to their landing pages', () => {
+test('README resolves to the reference overview and PRODUCT to the unit landing route', () => {
+  // README is reference-only and PRODUCT is the product-tree landing whose
+  // slug is the folder route - a bare `overview`/`index` target breaks the
+  // product tree and the reference tree respectively.
+  const out = repointDossierTargets(['[o](README.md)', '[p](PRODUCT.md)'], {
+    readmeHref: '/docs/reference/sms/overview',
+    productHref: '/docs/services/sms/',
+  });
+  assert.deepEqual(out, [
+    '[o](/docs/reference/sms/overview)',
+    '[p](/docs/services/sms/)',
+  ]);
+});
+
+test('README and PRODUCT stay untouched without resolved routes', () => {
   const out = repointDossierTargets(['[o](README.md)', '[p](PRODUCT.md)']);
-  assert.deepEqual(out, ['[o](overview)', '[p](index)']);
+  assert.deepEqual(out, ['[o](README.md)', '[p](PRODUCT.md)']);
 });
 
 test('a link to an unharvested repo document is left alone', () => {

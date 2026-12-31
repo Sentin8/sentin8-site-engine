@@ -45,31 +45,42 @@ export function repointLicenseTargets(lines, { org, repo } = {}) {
   );
 }
 
-// Dossier-link repointing (site rendering rule). A unit README commonly ends
-// with "see DESIGN.md / BUSINESS.md / SECURITY.md" pointing at sibling markdown
-// files in the unit's own repository. Those resolve to nothing inside the
-// harvested site - the sibling pages are `design`, `business` and `security`
-// in the same docs directory - so the build fails on broken links.
+// Dossier-link repointing (site rendering rule, WEB §4.2). A unit README
+// commonly ends with "see DESIGN.md / BUSINESS.md / SECURITY.md" pointing at
+// sibling markdown files in the unit's own repository. Those resolve to
+// nothing inside the harvested site - the sibling pages are `design`,
+// `business` and `security` in the same docs directory - so the build fails
+// on broken links.
 //
-// Map the repo-relative target to the harvested page name. An explicit
-// `.md`/`../`-prefixed target is unambiguously a repo document, so rewriting it
-// cannot break a legitimate site route.
-export function repointDossierTargets(lines) {
-  const pageFor = {
-    'README.md': 'overview',
+// Page placement decides the target:
+//   - DESIGN/BUSINESS/SECURITY/CHANGELOG embed in BOTH the product/app tree
+//     and the reference tree, so the sibling page name resolves identically
+//     in either tree.
+//   - README.md is reference-only (the product landing comes from
+//     PRODUCT.md), so it resolves to the absolute reference page.
+//   - PRODUCT.md is the unit's product-tree landing (index.md), whose
+//     Docusaurus slug is the folder route, so it resolves to the absolute
+//     unit landing route.
+//
+// An explicit `.md`/`../`-prefixed target is unambiguously a repo document,
+// so rewriting it cannot break a legitimate site route. An unmapped repo
+// file keeps its target so the build fails loudly.
+export function repointDossierTargets(lines, { readmeHref, productHref } = {}) {
+  const siblingFor = {
     'DESIGN.md': 'design',
     'BUSINESS.md': 'business',
     'SECURITY.md': 'security',
     'CHANGELOG.md': 'changelog',
-    'PRODUCT.md': 'index',
+  };
+  const absoluteFor = {
+    'README.md': readmeHref,
+    'PRODUCT.md': productHref,
   };
   return lines.map((ln) =>
     ln.replace(/\]\(((?:\.\.\/)*|\.\/)?([A-Z][A-Z0-9_]*\.md)\)/g, (whole, _pfx, file) => {
-      const page = pageFor[file];
-      // An unmapped repo file keeps its original target: a maintainer may be
-      // linking to a document the site does not harvest, which should surface
-      // as a build error rather than be silently rewritten to the wrong page.
-      return page ? `](${page})` : whole;
+      if (file in siblingFor) return `](${siblingFor[file]})`;
+      if (file in absoluteFor && absoluteFor[file]) return `](${absoluteFor[file]})`;
+      return whole;
     }),
   );
 }
@@ -89,7 +100,7 @@ export function repointDossierTargets(lines) {
 // search is PROSE-TOLERANT: blank lines, quote-lead prose, and a bounded
 // amount of H1-lead intro prose may separate the H1 from the first badge
 // line. Exported pure for node:test.
-export function stripBadgeLines(s, { org, repo } = {}) {
+export function stripBadgeLines(s, { org, repo, readmeHref, productHref } = {}) {
   const lines = s.split('\n');
   const startsBadge = (ln) => ln.trim().startsWith('[![');
   const isQuote = (ln) => ln.trimStart().startsWith('> ');
@@ -102,7 +113,7 @@ export function stripBadgeLines(s, { org, repo } = {}) {
   };
   // Find the H1 (first line beginning '# ').
   const h1 = lines.findIndex((ln) => ln.startsWith('# '));
-  if (h1 === -1) return repointDossierTargets(repointLicenseTargets(lines, { org, repo })).join('\n');
+  if (h1 === -1) return repointDossierTargets(repointLicenseTargets(lines, { org, repo }), { readmeHref, productHref }).join('\n');
   // Search window: the first badge line after the H1 (skipping blanks,
   // quote-lead prose, and a bounded H1-lead prose run).
   let start = -1;
@@ -133,7 +144,7 @@ export function stripBadgeLines(s, { org, repo } = {}) {
     // whole paragraph between two blanks).
     while (out[start - 1] !== undefined && out[start] !== undefined && out[start - 1].trim() === '' && out[start].trim() === '') out.splice(start, 1);
   }
-  return repointDossierTargets(repointLicenseTargets(out, { org, repo })).join('\n');
+  return repointDossierTargets(repointLicenseTargets(out, { org, repo }), { readmeHref, productHref }).join('\n');
 }
 
 // Main-module guard (same idiom as openapi-api-docs.mjs): the harvest
@@ -275,6 +286,20 @@ for (const unit of units) {
   // render time so the sites stay consistent without touching the sources.
   const normalizeTypography = (s) => s.replaceAll(' \u2014 ', ' - ').replaceAll('\u2014', '-');
 
+  // Absolute site routes a dossier link resolves to (WEB §4.2): README is
+  // reference-only, PRODUCT is the unit landing page (whose Docusaurus slug
+  // is the folder route, not `.../index`).
+  const unitRoute =
+    unit.kind === 'service' || unit.kind === 'starter'
+      ? `/docs/${productDir}/${slug}/`
+      : unit.kind === 'app'
+        ? `/docs/apps/${slug}/`
+        : `/docs/sdk/${slug}/`;
+  const dossierRoutes = {
+    readmeHref: `/docs/reference/${slug}/overview`,
+    productHref: unitRoute,
+  };
+
   const writeFileWithFrontmatter = (dir, file, outName, label, content, { org: unitOrg, repo: unitRepo, landing = false } = {}) => {
     // Repair origin for leaked license link targets: prefer the unit's own
     // org/repo, fall back to the harvest-level org/repo pair.
@@ -296,7 +321,10 @@ for (const unit of units) {
       '---',
       '',
     ].join('\n');
-    writeFileSync(path.join(dir, `${outName}.md`), fm + normalizeTypography(stripBadgeLines(content, { org: rOrg, repo: rRepo })) + '\n');
+    writeFileSync(
+      path.join(dir, `${outName}.md`),
+      fm + normalizeTypography(stripBadgeLines(content, { org: rOrg, repo: rRepo, ...dossierRoutes })) + '\n',
+    );
   };
 
     // Resolve all sources up front so indexes list only what exists.
