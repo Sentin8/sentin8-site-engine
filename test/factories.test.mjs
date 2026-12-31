@@ -93,7 +93,7 @@ test('footer copyright is the community-attribution line, never a per-project va
   const cfg = makeSiteConfig(site);
   const cp = cfg.themeConfig.footer.copyright;
   assert.ok(
-    cp.includes('Formerly PRIME - We’ve officially rebranded and migrated our codebase from SVN to GitHub.'),
+    cp.includes('PRIME is now Sentin8! We’ve officially rebranded and migrated our codebase from SVN to GitHub.'),
     'PRIME lineage present',
   );
   assert.ok(cp.includes('Designed by'), 'spark attribution present');
