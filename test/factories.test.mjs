@@ -92,7 +92,10 @@ test('makeSiteConfig groups vertical accent and custom fields', () => {
 test('footer copyright is the community-attribution line, never a per-project variant', () => {
   const cfg = makeSiteConfig(site);
   const cp = cfg.themeConfig.footer.copyright;
-  assert.ok(cp.includes('Formerly PRIME'), 'PRIME lineage present');
+  assert.ok(
+    cp.includes('Formerly PRIME - We’ve officially rebranded and migrated our codebase from SVN to GitHub.'),
+    'PRIME lineage present',
+  );
   assert.ok(cp.includes('Designed by'), 'spark attribution present');
   assert.ok(cp.includes('https://www.linkedin.com/in/hamidjahanzad/'), 'spark author link present');
   assert.ok(cp.includes('https://www.logicallymagic.com'), 'fuel link present');
