@@ -114,12 +114,27 @@ everything mechanical comes from this package.
   its scope surface - and lives in the unit's own repository so it cannot
   drift from the code the way a copied page does. A unit without one
   harvests exactly as before, with no warning.
+
+  Dossier links resolve to the page each tree publishes (design §4.2):
+  `DESIGN.md`/`BUSINESS.md`/`SECURITY.md`/`CHANGELOG.md` to their sibling
+  page name (`design`, `business`, `security`, `changelog` - present in
+  both trees); `README.md` to `/docs/reference/{slug}/overview` (the
+  reference-only overview); `PRODUCT.md` to the unit landing route
+  (`/docs/{services|products}/{slug}/`, `/docs/apps/{slug}/`,
+  `/docs/sdk/{slug}/`). A link to a document the site does not publish
+  keeps its target so the build fails loudly.
 - **`make-og-card.py`** - renders the 1200x630 light-theme social card
   (`static/img/og-card.png`, the `og:image`/`twitter:image` target) from
   the site's `site.json` (`ogCard` motif/descriptor/footer, accent, name,
   domain) plus the logo PNG. Pillow only, so any clone rebuilds it without
   the engine's devDependencies. Design: `design/sentin8-websites-design.md`
   §5 (social card design).
+- **Site publish lane** - each site repo carries one generated caller,
+  `ci.yml`, calling `Sentin8/sentin8-ci/.github/workflows/site.yml`: a
+  push to `main` harvests, builds and deploys to GitHub Pages; a pull
+  request builds only; a weekly schedule re-harvests sibling-repo docs;
+  `workflow_dispatch` rebuilds on demand. A site has no release lane - the
+  push lane is the publish path.
 - **`new-site.mjs`** - scaffolds a new site repo: `package.json` (with
   the engine pinned by git tag, or `--local` sibling path), config,
   sidebars, CSS, the data-driven landing page, docs category skeleton
